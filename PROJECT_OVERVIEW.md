@@ -1,7 +1,7 @@
 # Project overview: Barren Plateaus, Global vs. Local Cost Functions
 
 AI 631 Quantum Machine Learning, Fall 2026, Project #8 (QNN track) · Saif ur Rehman
-Status as of **26 Nov 2026** (Week 3: shot-budget study and analytical noise model complete; hardware run next)
+Status as of **3 Dec 2026** (Week 3 complete, including IBM quantum hardware; final report compiled)
 
 This page explains the whole project in plain terms and collects every result so
 far. The technical write-up is the IEEE report (`report/report.tex`). Week-by-week
@@ -287,7 +287,7 @@ the noisy simulator cannot.
 | Nov 8 | Synopsis | ✅ |
 | Nov 15 | Week 1: tools, data pipeline, baselines, first quantum model | ✅ (branch `week1`) |
 | **Nov 22** | **Week 2: full simulations, initializations, training task, noise, ablations, results draft** | ✅ (branch `week2`) |
-| Nov 29 | Week 3: shot budget (Q1), analytical noise model (Q2), IBM quantum hardware at 2/4/6 qubits | Q1 and Q2 ✅ (branch `main`); hardware run next. Needs an IBM Quantum API key |
+| Nov 29 | Week 3: shot budget (Q1), analytical noise model (Q2), IBM quantum hardware | ✅ Q1, Q2; hardware on `ibm_fez` (Dec 3): n = 2–12 and a deep n = 6, L = 12 point |
 | Dec 6 | Final report, presentation, tagged release | — |
 
 **Where things run:** all simulations run on the laptop (they need millions of
@@ -309,10 +309,23 @@ which is the right job for it.
 
 ## 6. What's left
 
-1. Week 3: create an IBM Quantum API key, then write and run the hardware script
-   (gradient variance at 2, 4, 6 qubits on a real IBM device).
-2. Add the Week 3 results (Q1, Q2) to the report.
-3. Final report, presentation and tagged release (Dec 6).
+1. Final presentation (12 min + 5 min Q&A).
+2. Tagged GitHub release (Dec 6).
+
+Done on Dec 3: three IBM hardware jobs on `ibm_fez` (583 s of the 600 s Open Plan
+allowance), Week 3 and hardware results in the report, abstract, discussion,
+conclusion and author contributions; final PDF in `report/`.
+
+### IBM hardware: H1 holds on a real quantum computer
+
+* n = 2…12 at L = ⌈log₂ n⌉: the global gradient variance falls from 4.4e-2 to
+  1.3e-7, the local one levels off near 4e-4. Local/global ratio on hardware:
+  67× (n = 8), 530× (10), 2800× (12).
+* Decay rates on hardware b_G = 1.45 [1.28, 1.57], b_L = 0.34 [0.29, 0.39], matching
+  noiseless simulation at the same parameters (1.47, 0.33).
+* The device keeps 81–96% of the noiseless variance at log depth; at n = 6, L = 12
+  it keeps 53% (global) vs. 71% (local), so noise widens the local advantage
+  (5.6× → 7.4×), as the Pauli-path model predicts.
 
 ---
 

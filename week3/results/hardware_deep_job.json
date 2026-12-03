@@ -1,0 +1,130 @@
+{
+ "backend": "ibm_fez",
+ "job_id": "dc8o88ku51gc73d3kaeg",
+ "dry_run": false,
+ "shots": {
+  "6": 2048
+ },
+ "draws": 60,
+ "ns": [
+  6
+ ],
+ "parameter": 0,
+ "submitted_utc": "2026-12-03T15:00:50+00:00",
+ "layouts": {
+  "6": {
+   "physical_qubits": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "sum_2q_error": 0.010044977302597485,
+   "sum_readout_error": 0.048828125,
+   "gate": "cz",
+   "n": 6,
+   "L": 12,
+   "circuits": 120,
+   "shots": 2048,
+   "depth": 85,
+   "ops": {
+    "rz": 216,
+    "sx": 144,
+    "cz": 60,
+    "measure": 6,
+    "barrier": 1
+   },
+   "readout_matrices": [
+    [
+     [
+      1.0,
+      0.0068359375
+     ],
+     [
+      0.0,
+      0.9931640625
+     ]
+    ],
+    [
+     [
+      0.9921875,
+      0.015625
+     ],
+     [
+      0.0078125,
+      0.984375
+     ]
+    ],
+    [
+     [
+      0.9921875,
+      0.017578125
+     ],
+     [
+      0.0078125,
+      0.982421875
+     ]
+    ],
+    [
+     [
+      0.9931640625,
+      0.013671875
+     ],
+     [
+      0.0068359375,
+      0.986328125
+     ]
+    ],
+    [
+     [
+      0.998046875,
+      0.0087890625
+     ],
+     [
+      0.001953125,
+      0.9912109375
+     ]
+    ],
+    [
+     [
+      0.998046875,
+      0.0087890625
+     ],
+     [
+      0.001953125,
+      0.9912109375
+     ]
+    ]
+   ]
+  }
+ },
+ "usage_seconds": 67,
+ "metrics": {
+  "caller": "qiskit",
+  "qiskit_version": "qiskit_ibm_runtime-0.52.1,qiskit-2.6.2*,qiskit_aer-0.18.4",
+  "timestamps": {
+   "created": "2026-12-03T15:00:50.682375Z",
+   "finished": "2026-12-03T15:02:03.979562Z",
+   "running": "2026-12-03T15:00:51.963734Z"
+  },
+  "usage": {
+   "qpu_charge_time_seconds": 67,
+   "value": 1.100326,
+   "unit": "resource_units",
+   "status": "complete",
+   "details": [
+    {
+     "value": 1.100326,
+     "unit": "resource_units",
+     "metric": {
+      "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+      "value": 67
+     }
+    }
+   ]
+  },
+  "circuits_execution_time_ns": 64078218752
+ }
+}

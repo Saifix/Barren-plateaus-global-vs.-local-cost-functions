@@ -75,3 +75,27 @@ SHOT_TASK_N12_SEEDS = 5                 # first 5 of TASK_SEEDS (one run ~2.5 h)
 MODEL_NS = [4, 6, 8, 10]                # regime map; theta_1 only for n >= 9
 MODEL_DEPTHS = [1, 2, 3, 4, 6, 8, 10, 12, 16, 20]
 MODEL_P2 = [0.001, 0.003, 0.01, 0.03]
+
+# IBM quantum hardware: parameter-shift gradient of theta_1 at the first HW_DRAWS
+# of the FakeFez draws (same parameters as the device noise model), L = ceil(log2 n).
+# Budget: sum_n 2 * HW_DRAWS circuits x HW_RUN_SHOTS shots (240 circuits, ~0.5M shots),
+# well inside the 10-minute monthly Open Plan allowance. FakeFez put the 4096-shot
+# floor >= 400x below the signal at n <= 6, so 2048 shots keep a >= 200x margin.
+HW_NS = [2, 4, 6]
+HW_DRAWS = 40
+HW_RUN_SHOTS = 2048
+
+# Hardware extension (H1 on hardware at the sizes where the costs separate):
+# fresh uniform draws, theta_1, L = ceil(log2 n). n = 12 gets 4096 shots because
+# the noiseless global cost needs N* ~ 790 shots for SNR = 1 there (Week 3, Q1).
+# ~1.47M shots, ~390 s of QPU time at the main job's measured 0.265 ms per shot.
+HW_EXT_NS = [8, 10, 12]
+HW_EXT_DRAWS = 90
+HW_EXT_SHOTS = {8: 2048, 10: 2048, 12: 4096}
+HW_BUDGET_FRACTION = 0.9
+# Hardware depth point (Q2 on hardware): noise-induced flattening at n = 6, L = 12
+# (60 CZs), the deepest point of the Week-2 depth study; uses the remaining allowance.
+HW_DEEP_N = 6
+HW_DEEP_L = 12
+HW_DEEP_DRAWS = 60
+HW_DEEP_SHOTS = 2048        # refuse to submit beyond this share of the remaining QPU time

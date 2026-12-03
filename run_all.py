@@ -44,8 +44,15 @@ STEPS = [
     W3 + "12_shot_budget.py",
     W3 + "13_shot_budget_training.py",
     W3 + "14_noise_model.py",
+    # IBM hardware: re-analyzes the saved counts (submitting needs an IBM account;
+    # see the docstring of 15_ibm_hardware.py)
+    W3 + "15_ibm_hardware.py analyze",
+    W3 + "15_ibm_hardware.py analyze --set ext",
+    W3 + "15_ibm_hardware.py analyze --set deep",
     P3 + "plot_shot_budget.py",
     P3 + "plot_noise_model.py",
+    P3 + "plot_hardware.py",
+    P3 + "hardware_fit.py",
     P3 + "make_summary.py",
 ]
 
@@ -56,5 +63,6 @@ for step in STEPS:
         continue
     print(f"== {step}", flush=True)
     t0 = time.time()
-    subprocess.run([sys.executable, str(ROOT / step)], check=True, cwd=ROOT)
+    script, *args = step.split()
+    subprocess.run([sys.executable, str(ROOT / script), *args], check=True, cwd=ROOT)
     print(f"   done in {time.time() - t0:.0f}s", flush=True)

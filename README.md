@@ -99,7 +99,7 @@ In brief:
 
 ![Initial gradient variance by initialization](week2/figures/init_variance.png)
 
-## Week 3 status (in progress): two focused questions
+## Week 3 status (Nov 29, hardware Dec 3): two focused questions and IBM hardware
 
 After the Week 2 review the project is narrowed to two questions:
 **Q1** how many shots does each cost need to train (shots as a hyperparameter), and
@@ -131,6 +131,17 @@ Headline numbers: [`week3/results/week3_summary.md`](week3/results/week3_summary
   L = 20 and 1% noise the gap grows 4.5×. Amplitude damping is the exception: its
   pull towards |0…0⟩ (the global target) partly favours the global cost.
 
+* **IBM hardware (`ibm_fez`, Heron r2).** Parameter-shift gradients of both costs from
+  the same counts, n = 2…12 at L = ⌈log₂ n⌉ plus one deep point (n = 6, L = 12),
+  `week3/experiments/15_ibm_hardware.py`. **H1 holds on hardware:** b_G = 1.45
+  [1.28, 1.57] vs. b_L = 0.34 [0.29, 0.39] (noiseless at the same draws: 1.47, 0.33);
+  at n = 12 the local variance is 2800× the global one. The device keeps 81–96% of
+  the noiseless variance at log depth. At L = 12 it keeps 53% (global) vs. 71% (local),
+  widening the gap 5.6× → 7.4×, as Q2 predicts. Raw counts, job IDs and calibration
+  snapshots are in `week3/results/hardware*_{counts,job}.json`.
+
+![IBM hardware](week3/figures/hardware.png)
+
 ![Q1: shot budget](week3/figures/shot_budget.png)
 
 ![Q2: analytical noise model](week3/figures/noise_model.png)
@@ -150,7 +161,8 @@ week2/             Week 2 (Nov 22): initializations, teacher task, Runs C/D, noi
   plots/             figure scripts + make_summary.py
   results/           CSV outputs + week2_summary.md (results/cache/: run checkpoints, not committed)
   figures/           PDF/PNG figures
-week3/             Week 3: Q1 shot budget (12, 13) and Q2 analytical noise model (14)
+week3/             Week 3: Q1 shot budget (12, 13), Q2 analytical noise model (14),
+                   IBM quantum hardware on ibm_fez (15)
   experiments/  plots/  results/  figures/
 src/bp/            shared library used by every week: simulators, circuits & costs, data,
                    baselines, classifier, H3 task, Qiskit circuits, plot style, paths
@@ -185,15 +197,22 @@ dominated by n = 14 with 2000 draws. Run A (03) takes ~20 min and Run B (06)
 ~5 h and 09 (Runs C/D) ~14 h, dominated by 1024-shot parameter-shift training at
 n = 10. Both write a checkpoint per finished run to `week2/results/cache/` and resume
 from it when restarted; `BP_WORKERS` sets the number of worker processes.
-Everything else takes a minute or less. One seed constant (`bp.SEED = 0`);
+Everything else takes a minute or less. `run_all.py` re-analyzes the saved
+hardware counts (`week3/results/hardware*_counts.json`) offline. To repeat the
+hardware runs themselves, save an IBM Quantum API key once
+(`QiskitRuntimeService.save_account(token=..., set_as_default=True)`), then
+`python week3/experiments/15_ibm_hardware.py dry-run [--set ext]` (FakeFez,
+no account), `submit ibm_fez [--set ext]` and `fetch [--set ext]`; `submit`
+refuses to send a job whose estimated QPU time exceeds 90% of the remaining
+allowance. One seed constant (`bp.SEED = 0`);
 every experimental constant is in `src/bp/config.py`. GitHub Actions runs the
 test suite on Python 3.12 and 3.14.
 
 ## Building the report
 
 `report/report.tex` uses IEEEtran, TikZ with the `quantikz2` library, and BibTeX
-(`refs.bib`), and reads figures from `../week1/figures/` and `../week2/figures/`. On Overleaf, upload
-`report/`, `week1/figures/` and `week2/figures/` with the same layout. Locally:
+(`refs.bib`), and reads figures from `../week{1,2,3}/figures/`. On Overleaf, upload
+`report/` and `week1/figures/`, `week2/figures/`, `week3/figures/` with the same layout. Locally:
 `pdflatex report && bibtex report && pdflatex report && pdflatex report`, or
 `tectonic report.tex` (XeTeX; the preamble then switches to TeX Gyre Termes,
 because IEEEtran's Times has no Unicode shapes).

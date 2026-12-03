@@ -27,3 +27,6 @@ Thumbs.db
 .idea/
 logs/
 week*/results/cache/
+
+# FakeFez dry-run counts of the hardware pipeline (regenerate: 15_ibm_hardware.py dry-run)
+week3/results/*_dryrun_counts.json
