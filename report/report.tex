@@ -30,83 +30,86 @@ Code: \url{https://github.com/Saifix/Barren-plateaus-global-vs.-local-cost-funct
 
 \begin{abstract}
 Barren plateaus make parameterized quantum circuits untrainable: if the
-gradient variance vanishes exponentially with the number of qubits $n$, the
-circuit cannot be trained. Theory says this varies according to whether the
-cost is global or local. We test this empirically on a hardware-efficient
-ansatz with four pre-registered hypotheses. In exact simulation up to $n=14$
-at logarithmic depth, the gradient variance of the global cost decreases at
-$b_G=1.17$ per qubit and that of the local cost at $b_L=0.29$, a $6800\times$
-gap at $n=14$; linear depth raises $b_L$ to $0.37$. On IBM's
-\texttt{ibm\_fez} processor up to $n=12$ we measure $b_G=1.45\,[1.28,1.57]$
-and $b_L=0.34\,[0.29,0.39]$, consistent with noiseless simulation at the same
-parameters, with a $2800\times$ gap at $n=12$. Identity-block and
-reduced-domain initializations increase the initial variance by at most
-$2.5\times$ and do not speed up training. In a classification problem the
-local readout wins by a readout-capacity margin, not by faster learning. A
-shot-budget analysis demonstrates that the global cost needs $\times3.5$ more
-shots per circuit for every two qubits, still orders of magnitude lower than
-the worst-case estimate. An exact Pauli-path model and a deep hardware
-circuit show that unital noise widens the local advantage, while amplitude
-damping partially favours the global cost.
+gradient variance decays exponentially with the number of qubits $n$,
+training of the circuit cannot be done. Theory says this varies according to
+whether the cost is global or local. This is then tested empirically on a
+hardware-efficient ansatz with four pre-registered hypotheses. In exact
+simulation up until $n=14$ at logarithmic depth, the gradient variance of the
+global cost decreases at $b_G=1.17$ per qubit and that of the local cost at
+$b_L=0.29$, a $6800\times$ gap at $n=14$; linear depth raises $b_L$ to
+$0.37$. On IBM's \texttt{ibm\_fez} processor up to $n=12$ we measure
+$b_G=1.45\,[1.28,1.57]$ and $b_L=0.34\,[0.29,0.39]$, consistent with
+noiseless simulation at the same parameters, with a $2800\times$ gap at
+$n=12$. Identity-block and reduced-domain initializations increase the
+initial variance by at most $2.5\times$ and do not speed up training. The
+local readout wins in a classification problem by a readout-capacity margin,
+but not due to faster learning. A shot-budget analysis reveals that the global
+cost requires $\times3.5$ more shots per circuit for every two qubits, which
+is still orders of magnitude less than the pessimistic (worst-case) estimate.
+An exact Pauli-path model and a deep hardware circuit show that unital noise
+widens the local advantage, whereas amplitude damping partially favours the
+global cost.
 \end{abstract}
 
 % =====================================================================
 \section{Introduction}
 % =====================================================================
-Gradient-trained parameterized quantum circuits (PQCs) are the basis of
-variational algorithms and quantum neural networks, so whether they can be
-trained at all decides their practical value. According to the theory, this
-depends on the cost function: a global cost has barren plateaus where a local
-cost does not (Sec.~\ref{sec:background}). Those results are based on
-assumptions (local 2-designs, specific circuit structures) that circuits used
-in practice often do not meet. We thus ask: \emph{how does the gradient
-variance of a global and a local cost scale with $n$ and $L$ on a
-hardware-efficient ansatz (HEA); does a better initialization help; and what
-are the effects in training, under noise and on IBM hardware?} We test four
-hypotheses, pre-registered with explicit falsifiers in the synopsis:
+Parameterized quantum circuits (PQCs) with gradient-trained parameters are
+the basis of variational algorithms and quantum neural networks. Whether they
+can be trained at all determines their practical value. The theory states that
+this is dependent on the cost function: a global cost has barren plateaus
+where a local cost does not (Sec.~\ref{sec:background}). The above results are
+based on assumptions (local 2-designs, specific circuit structures) that
+circuits used in practice frequently do not meet. We are thus led to ask:
+\emph{how do the gradient variances of a global and a local cost scale with
+$n$ and $L$ on a hardware-efficient ansatz (HEA); does a better
+initialization of the parameters help; and what are the effects in training,
+under noise and on IBM hardware?} We test four hypotheses, pre-registered with
+explicit falsifiers in the synopsis:
 \begin{itemize}
 \item[\textbf{H1}] As predicted in~\cite{cerezo2021}, at
 $L=\lceil\log_2 n\rceil$, $\Var[\partial_k\CG]$ decays exponentially in $n$
-while $\Var[\partial_k\CL]$ decays much more slowly. \emph{Falsified if},
-over $n=4,\dots,14$, the fitted decay rate $b$ (from $\log\Var=a-bn$) of $\CL$
-is not smaller than that of $\CG$ (overlapping 95\% bootstrap intervals), or
-if the two variances at $n=14$ differ by less than $10\times$.
-\item[\textbf{H2}] Increasing the depth for $\CL$ from $\lceil\log_2 n\rceil$
+and $\Var[\partial_k\CL]$ decays much more slowly. \emph{Falsified if}, for
+$n=4,\dots,14$, the fitted decay rate $b$ (of $\log\Var=a-bn$) of $\CL$ is
+not smaller than that of $\CG$ (overlapping 95\% bootstrap intervals), or if
+the two variances at $n=14$ do not differ by more than $10\times$.
+\item[\textbf{H2}] Increasing the depth of $\CL$ from $\lceil\log_2 n\rceil$
 to $L\propto n$ makes the variance decrease at a faster rate.
 \emph{Falsified if} the fitted decay rate does not increase with $L$.
 \item[\textbf{H3}] Identity-block or reduced-domain initialization increases
 the initial gradient variance of $\CG$ and accelerates training.
 \emph{Falsified if}, at $n\ge10$, neither scheme raises the initial variance
 by $10\times$ or more over uniform initialization, or neither reduces the
-median number of iterations to a fixed target loss (10 seeds).
+median number of iterations until a target loss is achieved (10 seeds).
 \item[\textbf{H4}] A classifier trained via a global readout learns more
-slowly than the same circuit with a local readout, and the gap widens with
-$n$. \emph{Falsified if} the test-performance curves (mean over seeds) are
-indistinguishable within one standard deviation at the highest $n$ examined
-(pre-registered on accuracy; see the deviations in Sec.~\ref{sec:clf}).
+slowly than the same circuit with a local readout, and the gap is increasing
+as $n$ goes up. \emph{Falsified if} there is no difference between the
+test-performance curves (mean over seeds) within one standard deviation at the
+highest $n$ examined (pre-registered on accuracy; see the deviations in
+Sec.~\ref{sec:clf}).
 \end{itemize}
-Negative results are reported as such.
+If a result is negative, it is stated as such.
 
 % =====================================================================
 \section{Background}\label{sec:background}
 % =====================================================================
 McClean \emph{et al.}~\cite{mcclean2018} showed that for sufficiently random
-PQCs the variance of the cost gradient vanishes exponentially in the number of
-qubits~$n$. On such a \emph{barren plateau} a gradient must be estimated to
-exponential precision, which on a device means an exponential number of
-shots~\cite{larocca2025}. Cerezo \emph{et al.}~\cite{cerezo2021} demonstrated
-that for shallow alternating layered ansatzes this depends on the cost: a
-\emph{global} cost, which compares the output of the whole $n$-qubit circuit
-with a target, has exponentially vanishing gradients at any depth, while a
-\emph{local} cost, built from few-qubit observables, has at worst polynomially
-vanishing gradients at depth $L=\mathcal{O}(\log n)$. The intuition is a light
+PQCs the variance of the cost gradient becomes exponentially small in the
+number of qubits~$n$. On such a \emph{barren plateau} a gradient must be
+estimated with exponential precision, which on a device means an exponential
+number of shots~\cite{larocca2025}. Cerezo \emph{et al.}~\cite{cerezo2021}
+demonstrated that for shallow alternating layered ansatzes this depends on the
+cost: a \emph{global} cost, which compares the output of the whole $n$-qubit
+circuit with a target, has exponentially vanishing gradients at any depth,
+while a \emph{local} cost, derived from few-qubit observables, has at worst
+polynomially vanishing gradients at depth $L=\mathcal{O}(\log n)$. The intuition is a light
 cone: at depth $L$, a local observable can only access $\mathcal{O}(L)$
 qubits. A relation between locality and trainability was also established
 in~\cite{uvarov2021}, made exact for deep circuits through the dynamical Lie
 algebra~\cite{ragone2024,fontana2024}, bounded
 generally~\cite{zhang2024,letcher2024}, carried over to generative
 models~\cite{rudolph2024}, and related to classical
-simulability~\cite{cerezo2025}. In practice two further factors are
+simulability~\cite{cerezo2025}. In practice two additional factors are
 important: initialization (identity blocks~\cite{grant2019}, reduced
 domains~\cite{wangqi2024}, classical
 initializers~\cite{kashif2024date,kashif2024icrc}) and hardware noise, which
@@ -131,16 +134,15 @@ $n=2,\dots,14$.}
 The circuit is $V(\boldsymbol\theta)=\prod_{l=1}^{L}W\,\bigotimes_{q=1}^{n}
 R_Z(\theta_{l,q,2})R_Y(\theta_{l,q,1})$, with $W$ a CZ brickwork on pairs
 $(1,2),(3,4),\dots$ then $(2,3),(4,5),\dots$ (Fig.~\ref{fig:circuit}); it has
-$2nL$ parameters and $(n-1)L$ CZs. The last-layer $R_Z$ angles commute with
-the $Z$ measurement, so their gradient is zero and they are not included in
-averages. The ansatz is \emph{not} guaranteed to meet the assumptions
+$2nL$ parameters and $(n-1)L$ CZs. The last-layer $R_Z$ angles have zero
+gradient under the $Z$ measurement, so they are not averaged. The ansatz is \emph{not} guaranteed to meet the assumptions
 of~\cite{cerezo2021}. Given the output state $\rho$,
 \begin{align}
 \CG &= 1-\langle 0^{\otimes n}|\rho|0^{\otimes n}\rangle,\qquad
 \CL = 1-\tfrac{1}{n}\textstyle\sum_{j}\langle 0|\rho_j|0\rangle,
 \end{align}
 as in~\cite{cerezo2021}. Both observables are diagonal, so both costs come
-from one $Z$-basis measurement, and they share the same minimum and range.
+from one $Z$-basis measurement and they share the same minimum and range.
 
 We compute all gradients exactly with a batched NumPy state-vector simulator
 and the adjoint method~\cite{jones2020}. The simulator is checked against
@@ -218,9 +220,10 @@ $n=6$, $L=12$. (d) Variance relative to noiseless vs.\ strength, $n=6$, $L=6$.}
 Breast Cancer Wisconsin~\cite{street1993} (569 samples, 30 features, malignant
 $=+1$; majority accuracy 0.627), as shipped with
 scikit-learn~\cite{pedregosa2011}, on one saved stratified 5-fold split.
-Inside each fold, standardization, PCA to $n$ components and min--max scaling
-to $[0,\pi]$ are fitted on the training fold only. Features are angle-encoded
-and passed through $V(\boldsymbol\theta)$ with $L=\lceil\log_2 n\rceil$; the
+Inside each fold, the standardization, PCA to $n$ components and min--max
+scaling to $[0,\pi]$ are fitted on the training fold only. Angle-encoded
+features are passed through $V(\boldsymbol\theta)$ with
+$L=\lceil\log_2 n\rceil$; the
 class-$+1$ probability is $P(0^{\otimes n})$ (global readout) or
 $\frac1n\sum_j P(q_j{=}0)$ (local), without any kind of post-processing, so
 what differs from one model to the other is just the readout. Training uses
@@ -232,7 +235,7 @@ small gradients, so Run~A cannot show a plateau and is a control.
 parameter-shift circuits, with the Brier loss (cross-entropy diverges on zero
 counts), $n\in\{4,6,8\}$, 30 epochs, with an exact control; we log the
 fraction of the used gradient norm that is signal. \emph{Run~C} extends Run~B
-to $n=10$, and \emph{Run~D} reduces the budget to 32 and 128 shots at $n=8$.
+to $n=10$, and \emph{Run~D} decreases the budget to 32 and 128 shots at $n=8$.
 Trained models are also evaluated with 2048 shots on Qiskit
 Aer~\cite{qiskit2024}. Baselines on the same features are majority class,
 logistic regression, a tuned RBF-SVM and an MLP with matched parameter count.
@@ -266,7 +269,7 @@ best linear chain of that day's calibration, so the transpiled circuit has
 exactly $(n-1)L$ CZs. Three jobs: \emph{main}, $n\in\{2,4,6\}$ at the first 40
 \texttt{FakeFez} draws, 2048 shots; \emph{extension}, $n\in\{8,10,12\}$, 90
 fresh draws, 2048 shots (4096 at $n=12$, see Q1); \emph{deep}, $n=6$, $L=12$,
-60 draws, 2048 shots. For every draw we also compute the exact noiseless
+60 draws, 2048 shots. Also, for every draw we calculate the exact noiseless
 gradient, a readout-corrected estimate, and the shot-noise floor
 $[\sigma^2_++\sigma^2_-]/4N$. The pipeline was first run on
 \texttt{FakeFez}; the 10-minute QPU allowance fixed the number of draws.
@@ -286,14 +289,14 @@ Left of the grey line: main job (40 draws); right: extension (90 draws).
 \emph{Q1.} For the H1 setting we take the exact gradient $g$ and each cost's
 single-shot variance, $m(1-m)$ for $\CG$ and $\Var_x[O_{\mathrm L}(x)]$ for
 $\CL$. The budget at which signal equals noise is
-$N^*=\mathbb E[\sigma^2_++\sigma^2_-]/(4\Var[g])$ shots per circuit, against
-the worst case $1/(8\Var[g])$. We then repeat the teacher task at 256, 1024,
+$N^*=\mathbb E[\sigma^2_++\sigma^2_-]/(4\Var[g])$ shots per circuit, compared
+to the worst case $1/(8\Var[g])$. We then repeat the teacher task at 256, 1024,
 5000 and 10\,000 shots for $n\in\{6,8,10\}$, and at 1024 and 10\,000 shots
 (5 seeds) for $n=12$. \emph{Q2.} We compute the gradient variance of the
 random-angle HEA exactly by propagating Pauli paths~\cite{letcher2024}:
 averaged over uniform angles, the squared path weights evolve linearly on the
 Pauli strings; depolarizing noise exactly damps non-identity strings, and
-amplitude damping enters through its unital part only. After validating the
+amplitude damping enters only through its unital part. After validating the
 model against all simulations we map the noisy-to-noiseless change of
 $\Var_L/\Var_G$ for $n\le10$, $L\le20$, $p_2\le0.03$.
 
@@ -342,27 +345,28 @@ falls from $4.4\times10^{-2}$ at $n=2$ to $4.0\times10^{-8}$ at $n=14$, the
 local-cost variance only to $2.7\times10^{-4}$, about $6800\times$ larger. The
 rates are $b_G=1.17$ and $b_L=0.29$, clearly separated, with a gap above the
 pre-registered $10\times$: \textbf{H1 is supported.} At $L=n$, $b_G=1.33$
-approaches the 2-design value $\ln4\approx1.39$ and $b_L$ rises to $0.37$, so
-the local cost is less advantageous at linear depth, as
+approaches the 2-design value $\ln4\approx1.39$ and $b_L$ is going up to
+$0.37$, so the local cost is less advantageous at linear depth, as
 predicted~\cite{cerezo2021}: \textbf{H2 is supported.} (Week-1 fits that
 included $n=2$, which is outside the pre-registered range, gave $b_G=1.20$,
 $b_L=0.37$ and $0.44$; both verdicts are independent of the range.)
 
 \subsection{Initialization (H3)}
-Neither of the alternatives alters the scaling (Fig.~\ref{fig:init}):
+Neither of the alternatives changes the scaling (Fig.~\ref{fig:init}):
 $b_G=1.35\,[1.30,1.38]$ (uniform), $1.29\,[1.25,1.32]$ (reduced) and
 $1.26\,[1.21,1.30]$ (identity). For $n\ge10$ identity blocks give
 $1.5$--$2.5\times$ the uniform variance (largest upper bound $3.7\times$) and
-the reduced domain $1.1$--$1.3\times$, far below the pre-registered
-$10\times$; narrowing the domain to $a=\pi/(4\sqrt L)$ only gets to
+the reduced domain $1.1$--$1.3\times$, which is very low compared to the
+pre-registered $10\times$; narrowing the domain to $a=\pi/(4\sqrt L)$ only gets to
 $1.8$--$1.9\times$. The explanation is the target: at the identity,
 $\partial\CG$ is set by the overlap of $\ket{\psi_0}$ with nearby states,
 which is in turn exponentially small for a random target.
 
-Training isn't quicker either. With 1024-shot gradients at $n=10$ the median
+Nor is training faster. With 1024-shot gradients at $n=10$ the median
 iterations to $\CG\le0.1$ (global cost) are 184 (uniform), 170 (reduced) and
 166 (identity), with Mann--Whitney $p=0.73$, $0.79$; for the local cost 149,
-174 and 174. The exact control agrees at $n=10$ and $n=12$ (all $p\ge0.36$).
+174 and 174. The exact control is consistent at $n=10$ and $n=12$ (all
+$p\ge0.36$).
 \textbf{H3 is not supported.} A $2\times$ larger variance is a $\sqrt2$ larger
 gradient, which Adam's per-parameter normalization largely removes. At these
 sizes the global cost also trains as fast as the local one, although its
@@ -381,9 +385,9 @@ Fig.~\ref{fig:shotsext}) the test AUC is $0.941\pm0.019$ (global) vs.\
 $0.970\pm0.017$ (local), a paired difference of $+0.029\,[0.016,0.042]$
 (Wilcoxon $p=0.002$), so \textbf{the falsifier of H4 is not triggered}. But
 this is not a plateau effect: (i) the gap is the same with exact gradients
-($+0.026$); (ii) both readouts reach 95\% of their final gain within 2--4
-epochs, so the global one converges as fast, to a lower AUC; (iii) cutting the
-budget $32\times$ (Run~D) leaves both essentially unchanged (global
+($+0.026$); (ii) both readouts reach 95\% of their final gain in 2--4
+epochs, so the global one converges as fast, to a lower AUC; (iii) when we cut
+the budget $32\times$ (Run~D), both stay essentially unchanged (global
 $0.951\to0.951$, local $0.979\to0.972$), although at 32 shots only 81\%
 (global) and 73\% (local) of the gradient norm is signal. The gap reflects the
 function class of the readout, not how it trains.
@@ -404,63 +408,65 @@ cost-induced gap. With depth (b) the noiseless variances saturate but the
 noisy ones keep falling: at $L=12$ depolarizing noise removes 67\% of the
 global and 53\% of the local variance, the noise-induced
 plateau~\cite{wang2021}. Amplitude damping differs only at strong noise (d):
-at $p_2=0.1$ the global variance keeps 12\% of its value under damping vs.\
-2\% under depolarizing, as the damping drives the state towards
-$\ket{0}^{\otimes n}$, the zero of $\CG$. We see no sign of the last-layer
-protection predicted for local costs under non-unital noise~\cite{mele2026};
-our circuits are too shallow. Under \texttt{FakeFez} the variances stay within
-15\% of noiseless up to $n=8$, and the 4096-shot floor lies
-$36$--$4300\times$ below the signal.
+at $p_2=0.1$ the global variance maintains 12\% of its value under damping,
+as opposed to 2\% under depolarizing, with the damping bringing the state
+towards $\ket{0}^{\otimes n}$, the zero of $\CG$. We do not see any sign of
+the last-layer protection predicted for local costs under non-unital
+noise~\cite{mele2026}; our current circuits are too shallow. Under
+\texttt{FakeFez} the variances remain within 15\% of noiseless up to $n=8$,
+and the 4096-shot floor lies $36$--$4300\times$ below the signal.
 
 \subsection{Shot budget (Q1)}
-The local cost requires $N^*=11$--$29$ shots per circuit up to $n=14$
+The local cost needs $N^*=11$--$29$ shots per circuit up to $n=14$
 (Fig.~\ref{fig:shotbudget}a), growing $\times1.5$ per two qubits. The global
 cost grows $\times3.5$ per two qubits, to 790 shots at $n=12$ and 3740 at
 $n=14$, yet $5$--$4600\times$ below the worst case, because the single-shot
-variance of a small probability is small. So 1024 shots keep the global cost
-above SNR\,=\,1 up to $n=12$ but not at $n=14$. This is confirmed by training
+variance of a small probability is small. So 1024 shots maintain the global
+cost's SNR above 1 up to $n=12$ but not at $n=14$. Training confirms this
 (b, c): up to $n=12$, 1024 shots train both costs (at least 60\% of seeds
-succeed), larger budgets mainly reduce the number of steps (global, $n=12$:
-271 vs.\ 105 at 10\,000 shots), and at 256 shots the global cost fails first
-(4 vs.\ 6 of 10 seeds at $n=10$).
+succeed), a higher budget mainly means fewer steps (global, $n=12$: 271 vs.\
+105 at 10\,000 shots), and at 256 shots the global cost fails first (4 vs.\ 6
+of 10 seeds at $n=10$).
 
 \subsection{Analytical noise model (Q2)}
-The Pauli-path model reproduces the simulations (Fig.~\ref{fig:noisemodel}a):
-the median model/simulation ratio is $1.001$ for the noiseless sweep, and the
-surviving fraction under depolarizing noise is predicted to $0.4\%$ (global)
-and $<0.1\%$ (local) median error. Under amplitude damping its unital part
-under-predicts the surviving global variance ($0.018$ vs.\ $0.125$ simulated
-at $p_2=0.1$), isolating the non-unital pull towards $\CG$'s target. Beyond
-the density-matrix limit (c), depolarizing noise increases the local
-advantage: at $p_2=0.01$, $\Var_L/\Var_G$ grows $\times1.1$ at $n=4$ and
-$\times4.5$ at $n=10$, $L=20$, and $\times9.8$ at $p_2=0.03$. The local
-observable stays in a light cone whose size does not depend on $n$ (d), while
-the global one is spread over the register and damped by every noisy gate.
+The simulations (Fig.~\ref{fig:noisemodel}a) are reproduced by the
+Pauli-path model: the noiseless sweep has a median model/simulation ratio of
+$1.001$, and the surviving fraction under depolarizing noise is predicted with
+$0.4\%$ (global) and $<0.1\%$ (local) median error. Under amplitude damping
+its unital part under-predicts the surviving global variance ($0.018$ vs.\
+$0.125$ simulated at $p_2=0.1$), which isolates the non-unital pull towards
+$\CG$'s target. Beyond the density-matrix limit (c), depolarizing noise
+increases the local advantage: at $p_2=0.01$, $\Var_L/\Var_G$ grows
+$\times1.1$ at $n=4$ and $\times4.5$ at $n=10$, $L=20$, and $\times9.8$ at
+$p_2=0.03$. The local observable remains within a light cone whose size does
+not depend on $n$ (d), while the global one is spread over the register and
+damped by every noisy gate.
 
 \subsection{IBM quantum hardware}\label{sec:hw}
 On \texttt{ibm\_fez} (Fig.~\ref{fig:hw}) both costs follow the noiseless
-curves at the same draws. The global variance drops from $4.4\times10^{-2}$
-at $n=2$ to $1.3\times10^{-7}$ at $n=12$, while the local one levels off near
-$4\times10^{-4}$. The local/global ratio is $67\times$, $530\times$ and
-$2800\times$ at $n=8,10,12$ (noiseless: $67\times$, $680\times$,
-$5300\times$). With the shot-noise floor subtracted, $n=4,\dots,12$ gives
-$b_G=1.45\,[1.28,1.57]$ and $b_L=0.34\,[0.29,0.39]$ on hardware, against
-$1.47\,[1.30,1.60]$ and $0.33\,[0.28,0.37]$ noiselessly: \textbf{H1 holds on
-quantum hardware.} Both global rates are above the Week-1 value of $1.17$
-because 90 draws underestimate the heavy-tailed variance at large $n$
-($6.3\times10^{-7}$ vs.\ $1.6\times10^{-6}$ from 2000 draws at $n=10$); the
-hardware--noiseless comparison uses the same draws and is not affected.
+curves at the same draws. The global variance decreases from
+$4.4\times10^{-2}$ at $n=2$ to $1.3\times10^{-7}$ at $n=12$, while the local
+one levels off near $4\times10^{-4}$. The local/global ratio is $67\times$,
+$530\times$ and $2800\times$ at $n=8,10,12$ (noiseless: $67\times$,
+$680\times$, $5300\times$). After subtracting the shot-noise floor,
+$n=4,\dots,12$ gives $b_G=1.45\,[1.28,1.57]$ and $b_L=0.34\,[0.29,0.39]$ on
+hardware, against $1.47\,[1.30,1.60]$ and $0.33\,[0.28,0.37]$ noiselessly:
+\textbf{H1 holds on quantum hardware.} Both global rates are higher than the
+Week-1 value of $1.17$ because 90 draws underestimate the heavy-tailed
+variance at large $n$ ($6.3\times10^{-7}$ vs.\ $1.6\times10^{-6}$ from 2000
+draws at $n=10$); the hardware--noiseless comparison is not impacted, since it
+uses the same draws.
 
-At logarithmic depth the device removes little signal: hardware keeps
-81--96\% of the noiseless variance at every point except the global cost at
-$n=10,12$, which is only $3$--$4\times$ above the shot-noise floor (floor
+At logarithmic depth the device filters out little signal: hardware keeps
+81--96\% of the noiseless variance at every point except for the global cost
+at $n=10,12$, which is only $3$--$4\times$ above the shot-noise floor (floor
 subtracted: $0.74\times$ and $1.16\times$, within the intervals). Readout
-correction changes the variances by no more than 5\%, and the retention
-matches the \texttt{FakeFez} prediction. At the deep point ($n=6$, $L=12$, 60
-CZs, depth 85) hardware keeps 53\% of the global and 71\% of the local
-variance (\texttt{FakeFez}: 59\% and 75\%), so noise widens the local
-advantage from $5.6\times$ to $7.4\times$, as predicted by Q2. The three jobs
-ran 900 circuits and used 583\,s of the 600\,s allowance.
+correction modifies the variances by up to 5\%, and the retention matches the
+\texttt{FakeFez} prediction. At the deep point ($n=6$, $L=12$, 60 CZs, depth
+85) hardware keeps 53\% of the global and 71\% of the local variance
+(\texttt{FakeFez}: 59\% and 75\%), which widens the local advantage from
+$5.6\times$ to $7.4\times$, as predicted by Q2. The three jobs ran 900
+circuits and consumed 583\,s of the 600\,s allowance.
 
 \begin{table}[t]
 \centering
@@ -473,8 +479,8 @@ on \texttt{ibm\_fez} $b_G=1.45$ vs.\ $b_L=0.34$, $2800\times$ at $n=12$.\\
 H2 & Supported: $b_L$ $0.29\to0.37$ from $L=\lceil\log_2n\rceil$ to $L=n$.\\
 H3 & Not supported: variance gain $\le2.5\times$ (needed $10\times$), no
 faster training, all $p\ge0.36$.\\
-H4 & Falsifier not triggered (AUC gap $+0.029$ at $n=10$), but the gap is
-identical with exact gradients: a readout-capacity effect.\\
+H4 & Falsifier not triggered (AUC gap $+0.029$ at $n=10$); however, the gap
+is the same with exact gradients: a readout-capacity effect.\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -482,39 +488,39 @@ identical with exact gradients: a readout-capacity effect.\\
 % =====================================================================
 \section{Discussion}
 % =====================================================================
-Although the ansatz does not satisfy the conditions of~\cite{cerezo2021}, the
-global/local distinction holds quantitatively, in simulation and on a real
-device (Table~\ref{tab:status}). What it means in practice is a cost in shots
-(Q1): $\times3.5$ per two qubits for the global cost and $\times1.5$ for the
-local, but far below the worst case, so the plateau overtakes a 1024-shot
-budget only between $n=12$ and $14$. Below that, the global cost trains as
-well as the local one: the plateau is real, but it is not yet binding at
-current scales. Smarter initializations do not help, as for a random target
-the gradient at the identity is constrained by the overlap with the target,
-and the gap of the classifier is a capacity effect. Noise does matter at
-depth: unital noise widens the local advantage through the light cone, both in
-the Pauli-path model and on hardware, while amplitude damping partly benefits
-the global cost.
+Though the ansatz does not meet the conditions of~\cite{cerezo2021}, the
+global/local distinction holds quantitatively, in simulation as well as on a
+real device (Table~\ref{tab:status}). In practice, what it means is a cost in
+shots (Q1): $\times3.5$ per two qubits for the global cost and $\times1.5$ for
+the local, but far below the worst case, so the 1024-shot budget is overcome
+only between $n=12$ and $14$. Below that, the global cost trains as well as
+the local cost: even if this plateau is real, it is not yet binding at present
+scales. Smarter initializations don't help, since for a random target the
+gradient at the identity is limited by the overlap with the target, and the
+gap of the classifier is a capacity effect. Noise matters at depth: unital
+noise widens the local advantage through the light cone, both in the
+Pauli-path model and on hardware, while amplitude damping partially helps the
+global cost.
 
 \paragraph*{Limitations} One ansatz family, uniform angles and one parameter
 are used for the fits. Simulation stops at $n=14$ and hardware at $n=12$, with
 40--90 draws per hardware point, no mitigation beyond readout correction, and
-one device on one day. The classification task is easy for classical models,
-so it tests trainability, not advantage. Shallow local-cost circuits are
-exactly where trainability could imply classical
-simulability~\cite{cerezo2025}; no quantum advantage is claimed.
+one device on one day. For classical models this is an easy classification
+task, so it is a test of trainability, not advantage. Shallow local-cost
+circuits are exactly where trainability could imply classical
+simulability~\cite{cerezo2025}, and no quantum advantage is claimed.
 
 % =====================================================================
 \section{Conclusion}
 % =====================================================================
 The locality of the cost determines trainability at logarithmic depth: the
-gradient variance of the global cost decays at $b_G\approx1.2$ per qubit and
-the local cost's at $b_L\approx0.3$, and IBM hardware reproduces noiseless
-simulation with a $2800\times$ gap at $n=12$ (H1). Linear depth erodes part
-of the local advantage (H2); better initializations do not help (H3); and the
-classifier gap is a capacity effect (H4). Where the task allows,
-practitioners should use local costs and budget shots by the measured decay
-rate of the global cost, not by the worst case.
+gradient variance of the global cost decreases at $b_G\approx1.2$ per qubit
+and the local cost's at $b_L\approx0.3$, and IBM hardware reproduces
+noiseless simulation with a $2800\times$ gap at $n=12$ (H1). Linear depth
+partly erodes the local advantage (H2); better initializations do not help
+(H3); and the classifier gap is a capacity effect (H4). Where the task allows,
+practitioners should use local costs and budget shots according to the
+measured rate of decay of the global cost, not the worst case.
 
 \section*{Author contributions and use of AI tools}
 S.~ur~Rehman is the sole author: designed the study and the pre-registered
