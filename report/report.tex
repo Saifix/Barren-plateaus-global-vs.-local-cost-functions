@@ -52,20 +52,57 @@ amplitude damping partly favours the global cost.
 % =====================================================================
 \section{Introduction}
 % =====================================================================
+Parameterized quantum circuits (PQCs) trained by gradient descent underlie
+variational algorithms and quantum neural networks, so whether they can be
+trained at all decides their practical value. Theory says this depends on the
+cost function: a global cost suffers from barren plateaus where a local cost
+does not (Sec.~\ref{sec:background}). Those results rest on assumptions
+(local 2-designs, specific circuit structures) that circuits used in practice
+often do not meet. We therefore ask: \emph{how does the gradient variance of a
+global and a local cost scale with $n$ and $L$ on a hardware-efficient ansatz
+(HEA); does a better initialization help; and how do these effects appear in
+training, under noise and on IBM hardware?} We test four hypotheses,
+pre-registered in the synopsis with explicit falsifiers:
+\begin{itemize}
+\item[\textbf{H1}] At $L=\lceil\log_2 n\rceil$, $\Var[\partial_k\CG]$ decays
+exponentially in $n$ while $\Var[\partial_k\CL]$ decays much more slowly.
+\emph{Falsified if}, over $n=4,\dots,14$, the fitted decay rate $b$ (from
+$\log\Var=a-bn$) of $\CL$ is not smaller than that of $\CG$ (overlapping 95\%
+bootstrap intervals), or if the two variances at $n=14$ differ by less than
+$10\times$.
+\item[\textbf{H2}] For $\CL$, raising the depth from $\lceil\log_2 n\rceil$ to
+$L\propto n$ makes the variance decay faster. \emph{Falsified if} the fitted
+decay rate does not increase with $L$.
+\item[\textbf{H3}] Identity-block or reduced-domain initialization raises the
+initial gradient variance of $\CG$ and speeds up training. \emph{Falsified
+if}, at $n\ge10$, neither scheme raises the initial variance by at least
+$10\times$ over uniform initialization, or neither reduces the median number
+of iterations to a fixed target loss (10 seeds).
+\item[\textbf{H4}] A classifier trained through a global readout learns more
+slowly than the same circuit with a local readout, and the gap widens with $n$.
+\emph{Falsified if} the test-performance curves (mean over seeds) are
+indistinguishable within one standard deviation at the largest $n$ tested
+(pre-registered on accuracy; see the deviations in Sec.~\ref{sec:clf}).
+\end{itemize}
+Negative results are reported as such.
+
+% =====================================================================
+\section{Background}\label{sec:background}
+% =====================================================================
 McClean \emph{et al.}~\cite{mcclean2018} showed that for sufficiently random
-parameterized quantum circuits (PQCs) the variance of the cost gradient
-vanishes exponentially in the number of qubits~$n$. On such a \emph{barren
-plateau} a gradient must be estimated to exponential precision, which on a
-device means an exponential number of shots~\cite{larocca2025}. Cerezo
-\emph{et al.}~\cite{cerezo2021} showed that for shallow alternating layered
-ansatzes this depends on the cost: a \emph{global} cost, which compares the
-whole $n$-qubit output with a target, has exponentially vanishing gradients at
-any depth, while a \emph{local} cost, built from few-qubit observables, has at
-worst polynomially vanishing gradients at depth $L=\mathcal{O}(\log n)$. The
-intuition is a light cone: a local observable at depth $L$ sees only
-$\mathcal{O}(L)$ qubits. Locality and trainability were also linked
-in~\cite{uvarov2021}, characterized exactly for deep circuits through the
-dynamical Lie algebra~\cite{ragone2024,fontana2024}, bounded
+PQCs the variance of the cost gradient vanishes exponentially in the number of
+qubits~$n$. On such a \emph{barren plateau} a gradient must be estimated to
+exponential precision, which on a device means an exponential number of
+shots~\cite{larocca2025}. Cerezo \emph{et al.}~\cite{cerezo2021} showed that
+for shallow alternating layered ansatzes this depends on the cost: a
+\emph{global} cost, which compares the whole $n$-qubit output with a target,
+has exponentially vanishing gradients at any depth, while a \emph{local} cost,
+built from few-qubit observables, has at worst polynomially vanishing
+gradients at depth $L=\mathcal{O}(\log n)$. The intuition is a light cone: a
+local observable at depth $L$ sees only $\mathcal{O}(L)$ qubits. Locality and
+trainability were also linked in~\cite{uvarov2021}, characterized exactly for
+deep circuits through the dynamical Lie
+algebra~\cite{ragone2024,fontana2024}, bounded
 generally~\cite{zhang2024,letcher2024}, carried over to generative
 models~\cite{rudolph2024}, and related to classical
 simulability~\cite{cerezo2025}. Two further factors matter in practice:
@@ -74,23 +111,6 @@ domains~\cite{wangqi2024}, classical
 initializers~\cite{kashif2024date,kashif2024icrc}) and hardware noise, which
 can flatten the landscape~\cite{wang2021,singkanipa2025} but, if non-unital,
 can also protect local costs~\cite{mele2026,sannia2024}.
-
-These results rest on assumptions (local 2-designs, specific structures) that
-circuits used in practice often do not meet. We test the global/local
-distinction \emph{empirically} on a hardware-efficient ansatz (HEA), in exact
-simulation, under noise and on IBM hardware, with four pre-registered
-hypotheses (falsifiers in the synopsis):
-\begin{itemize}
-\item[\textbf{H1}] At $L=\lceil\log_2 n\rceil$, $\Var[\partial_k\CG]$ decays
-exponentially in $n$ while $\Var[\partial_k\CL]$ decays much more slowly.
-\item[\textbf{H2}] For $\CL$, raising the depth to $L\propto n$ makes the
-variance decay faster.
-\item[\textbf{H3}] Identity-block or reduced-domain initialization raises the
-initial gradient variance of $\CG$ and speeds up training.
-\item[\textbf{H4}] A classifier trained through a global readout learns more
-slowly than the same circuit with a local readout, and the gap widens with $n$.
-\end{itemize}
-Negative results are reported as such.
 
 \begin{figure*}[t]
 \centering
@@ -193,7 +213,7 @@ $n=6$, $L=12$. (d) Variance relative to noiseless vs.\ strength, $n=6$, $L=6$.}
 \label{fig:noise}
 \end{figure*}
 
-\subsection{Classification (H4)}
+\subsection{Classification (H4)}\label{sec:clf}
 Breast Cancer Wisconsin~\cite{street1993} (569 samples, 30 features, malignant
 $=+1$; majority accuracy 0.627) from scikit-learn~\cite{pedregosa2011}, on one
 saved stratified 5-fold split. Inside each fold, standardization, PCA to $n$
