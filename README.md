@@ -32,7 +32,7 @@ The local cost averages single-qubit probabilities,
 | Label-shuffle leakage checks | `week1/experiments/03_…`, `05_leakage_check.py` |
 | Noise-free gradient-variance sweep, n = 2…14, three depths | `week1/experiments/01_variance_sweep.py` |
 | Interactive 3D cost-landscape explorer | `week1/experiments/04_landscape.py`, `week1/plots/make_landscape_html.py` |
-| Report: introduction and methods | `report/report.tex` |
+| Report: introduction and methods | `final_report/report.tex` |
 
 Headline numbers are in [`week1/results/week1_summary.md`](week1/results/week1_summary.md).
 In brief:
@@ -70,7 +70,7 @@ In brief:
 | H4 continued: Run C (n = 10) and Run D (32/128 shots, n = 8) | `week2/experiments/09_classifier_runs_c_d.py` |
 | Noise study: n, depth and strength sweeps | `week2/experiments/10_noise_variance.py` |
 | IBM `FakeFez` device noise model (Aer density matrix + readout error) | `week2/experiments/11_fake_backend.py` |
-| Report: results section draft | `report/report.tex` |
+| Report: results section draft (submitted PDF) | `week2/Week 2 - 24280071 - Report.pdf` |
 
 Headline numbers are in [`week2/results/week2_summary.md`](week2/results/week2_summary.md);
 a plain-language overview is in [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md).
@@ -161,6 +161,7 @@ week2/             Week 2 (Nov 22): initializations, teacher task, Runs C/D, noi
   plots/             figure scripts + make_summary.py
   results/           CSV outputs + week2_summary.md (results/cache/: run checkpoints, not committed)
   figures/           PDF/PNG figures
+  Week 2 - 24280071 - Report.pdf   the submitted Week 2 report
 week3/             Week 3: Q1 shot budget (12, 13), Q2 analytical noise model (14),
                    IBM quantum hardware on ibm_fez (15)
   experiments/  plots/  results/  figures/
@@ -169,7 +170,7 @@ src/bp/            shared library used by every week: simulators, circuits & cos
 tests/             automated checks that the library is correct (pytest): Qiskit/Aer cross-checks,
                    finite differences, parameter shift, closed forms. They produce no results.
 data/folds.json    the one fold object used by every table
-report/            IEEE report (report.tex, refs.bib) and the submitted weekly PDFs
+final_report/      final IEEE report: report.tex, refs.bib and the submitted PDF
 presentations/     progress-update slides
 synopsis/          initial project synopsis
 run_all.py         runs every experiment and plot script, week by week
@@ -210,9 +211,9 @@ test suite on Python 3.12 and 3.14.
 
 ## Building the report
 
-`report/report.tex` uses IEEEtran, TikZ with the `quantikz2` library, and BibTeX
+`final_report/report.tex` uses IEEEtran, TikZ with the `quantikz2` library, and BibTeX
 (`refs.bib`), and reads figures from `../week{1,2,3}/figures/`. On Overleaf, upload
-`report/` and `week1/figures/`, `week2/figures/`, `week3/figures/` with the same layout. Locally:
+`final_report/` and `week1/figures/`, `week2/figures/`, `week3/figures/` with the same layout. Locally:
 `pdflatex report && bibtex report && pdflatex report && pdflatex report`, or
 `tectonic report.tex` (XeTeX; the preamble then switches to TeX Gyre Termes,
 because IEEEtran's Times has no Unicode shapes).

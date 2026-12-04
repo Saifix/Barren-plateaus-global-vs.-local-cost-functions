@@ -1,10 +1,10 @@
 # Project overview: Barren Plateaus, Global vs. Local Cost Functions
 
 AI 631 Quantum Machine Learning, Fall 2026, Project #8 (QNN track) · Saif ur Rehman
-Status as of **3 Dec 2026** (Week 3 complete, including IBM quantum hardware; final report compiled)
+Status as of **4 Dec 2026**: complete. Final report submitted (`final_report/`), tagged release `v1.1`.
 
 This page explains the whole project in plain terms and collects every result so
-far. The technical write-up is the IEEE report (`report/report.tex`). Week-by-week
+far. The technical write-up is the IEEE report (`final_report/report.tex`). Week-by-week
 number tables are in `week1/results/week1_summary.md`, `week2/results/week2_summary.md`
 and `week3/results/week3_summary.md`.
 
@@ -309,12 +309,12 @@ which is the right job for it.
 
 ## 6. What's left
 
-1. Final presentation (12 min + 5 min Q&A).
-2. Tagged GitHub release (Dec 6).
+Nothing. The final presentation was given, the final report is in
+`final_report/`, and the final version is tagged `v1.1`.
 
 Done on Dec 3: three IBM hardware jobs on `ibm_fez` (583 s of the 600 s Open Plan
 allowance), Week 3 and hardware results in the report, abstract, discussion,
-conclusion and author contributions; final PDF in `report/`.
+conclusion and author contributions; final PDF in `final_report/`.
 
 ### IBM hardware: H1 holds on a real quantum computer
 
@@ -334,12 +334,13 @@ conclusion and author contributions; final PDF in `report/`.
 ```
 week1/           Week 1: experiments/ (00–06), plots/, results/, figures/ (incl. 3D explorer)
 week2/           Week 2: experiments/ (07 initialization variance · 08 teacher-task training
-                 · 09 classifier Runs C/D · 10 noise study · 11 IBM FakeFez), plots/, results/, figures/
+                 · 09 classifier Runs C/D · 10 noise study · 11 IBM FakeFez), plots/, results/, figures/,
+                 and the submitted Week 2 report PDF
 week3/           Week 3: experiments/ (12 shot budget · 13 training at each shot budget
-                 · 14 analytical noise model), plots/, results/, figures/
+                 · 14 analytical noise model · 15 IBM hardware), plots/, results/, figures/
 src/bp/          shared library: simulator, noisy simulator, analytical Pauli-path model, circuits & costs, classifier, H3 task
-tests/           57 automated checks that the library is correct (they produce no results)
-report/          IEEE report (LaTeX) and the submitted weekly PDFs
+tests/           63 automated checks that the library is correct (they produce no results)
+final_report/    final IEEE report (LaTeX source + submitted PDF)
 presentations/   progress-update slides
 synopsis/        the original pre-registered plan
 ```
